@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ room.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a href="{% url 'resources:room_list' %}" class="small text-decoration-none">← К каталогу</a>
+    <h1 class="h3 mb-0">{{ room.name }}</h1>
+    <div class="text-muted">{{ room.get_room_type_display }} · {{ room.location }} · {{ room.capacity }} чел.</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary" href="{% url 'bookings:booking_create' %}?room={{ room.pk }}">Забронировать</a>
+    {% if user.is_admin_role %}
+      <a class="btn btn-outline-secondary" href="{% url 'resources:room_update' room.pk %}">Редактировать</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if room.description %}<div class="card shadow-sm mb-3"><div class="card-body">{{ room.description }}</div></div>{% endif %}
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h2 class="h5">Оснащение</h2>
+    {% if equipment_list %}
+      <ul class="mb-0">
+        {% for item in equipment_list %}
+          <li>{{ item.name }} — {{ item.inventory_number }} ({{ item.get_category_display }}, {{ item.get_condition_display }})</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted mb-0">Оборудование не привязано.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 mb-0">Расписание на {{ selected_date }}</h2>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="?date={{ prev_date }}">← Предыдущий</a>
+        <a class="btn btn-outline-secondary btn-sm" href="?date={{ next_date }}">Следующий →</a>
+      </div>
+    </div>
+    {% if schedule %}
+      <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+          <thead><tr><th>Интервал</th><th>Ответственный</th><th>Цель</th><th>Статус</th><th></th></tr></thead>
+          <tbody>
+            {% for b in schedule %}
+              <tr>
+                <td>{{ b.start_at|date:"d.m.Y H:i" }} — {{ b.end_at|date:"H:i" }}</td>
+                <td>{{ b.responsible_user.full_name|default:b.responsible_user.username }}</td>
+                <td>{{ b.purpose|default:"—" }}</td>
+                <td><span class="badge bg-success">Активно</span></td>
+                <td><a href="{% url 'bookings:booking_history' b.pk %}" class="small">История</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">На эту дату активных бронирований нет.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

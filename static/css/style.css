@@ -1,0 +1,9 @@
+label.form-label, form p label {
+    font-weight: 600;
+    margin-bottom: .25rem;
+}
+form p { margin-bottom: .9rem; }
+ul.errorlist { color: #dc3545; list-style: none; padding-left: 0; font-size: .9rem; margin-top: .25rem; }
+.card { border-radius: .6rem; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }

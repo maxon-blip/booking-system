@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<a href="{% url 'bookings:admin_booking_list' %}" class="small text-decoration-none">← Ко всем бронированиям</a>
+<h1 class="h3 mb-3">Статистика</h1>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">С</label>
+        <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">По</label>
+        <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary">Показать</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="text-muted small">Всего бронирований</div><div class="display-6">{{ total }}</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="text-muted small">Отменено</div><div class="display-6 text-danger">{{ cancelled }}</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm text-center"><div class="card-body">
+    <div class="text-muted small">Доля отменённых</div><div class="display-6 text-warning">{{ cancel_share }}%</div>
+  </div></div></div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="h5">Бронирования по аудиториям</h2>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead><tr><th>Аудитория</th><th>Всего</th><th>Отменено</th><th>Доля отмен</th></tr></thead>
+        <tbody>
+          {% for row in by_room %}
+            <tr>
+              <td>{{ row.room__name }}</td>
+              <td>{{ row.total }}</td>
+              <td>{{ row.cancelled }}</td>
+              <td>{{ row.cancel_share }}%</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center text-muted">За выбранный период данных нет.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

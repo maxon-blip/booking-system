@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Мои бронирования{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Мои бронирования</h1>
+  <a class="btn btn-primary" href="{% url 'bookings:booking_create' %}">+ Новое бронирование</a>
+</div>
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+  <a class="btn btn-sm {% if not status %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+     href="{% url 'bookings:my_bookings' %}">Все</a>
+  {% for value, label in statuses %}
+    <a class="btn btn-sm {% if status == value %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+       href="{% url 'bookings:my_bookings' %}?status={{ value }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="table-responsive">
+  <table class="table table-striped shadow-sm align-middle">
+    <thead><tr><th>№</th><th>Ресурс</th><th>Начало</th><th>Окончание</th><th>Ответственный</th><th>Цель</th><th>Статус</th><th>Действия</th></tr></thead>
+    <tbody>
+      {% for b in bookings %}
+        <tr>
+          <td>{{ b.pk }}</td>
+          <td>
+            {% if b.room %}
+              <a href="{% url 'resources:room_detail' b.room.pk %}">{{ b.room.name }}</a>
+            {% elif b.equipment %}
+              {{ b.equipment.name }} ({{ b.equipment.inventory_number }})
+            {% endif %}
+          </td>
+          <td>{{ b.start_at|date:"d.m.Y H:i" }}</td>
+          <td>{{ b.end_at|date:"d.m.Y H:i" }}</td>
+          <td>{{ b.responsible_user.full_name|default:b.responsible_user.username }}</td>
+          <td>{{ b.purpose|default:"—" }}</td>
+          <td>
+            {% if b.status == 'ACTIVE' %}<span class="badge bg-success">Активно</span>
+            {% elif b.status == 'CANCELLED' %}<span class="badge bg-danger">Отменено</span>
+            {% else %}<span class="badge bg-secondary">Завершено</span>{% endif %}
+          </td>
+          <td class="text-nowrap">
+            {% if b.status == 'ACTIVE' %}
+              <a class="btn btn-outline-primary btn-sm" href="{% url 'bookings:booking_edit' b.pk %}">Изменить</a>
+              <a class="btn btn-outline-danger btn-sm" href="{% url 'bookings:booking_cancel' b.pk %}">Отменить</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'bookings:booking_history' b.pk %}">История</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="text-center text-muted">Заявок пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

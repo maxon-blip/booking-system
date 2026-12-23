@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Отмена бронирования{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Отменить бронирование №{{ booking.pk }}?</h1>
+<div class="card shadow-sm" style="max-width: 600px;">
+  <div class="card-body">
+    <p>Ресурс: <strong>{{ booking.resource_label }}</strong></p>
+    <p>Интервал: <strong>{{ booking.start_at|date:"d.m.Y H:i" }} — {{ booking.end_at|date:"d.m.Y H:i" }}</strong></p>
+    <p class="text-muted">После отмены ресурс станет доступен для повторного бронирования.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Да, отменить</button>
+      <a href="{% url 'bookings:my_bookings' %}" class="btn btn-outline-secondary">Назад</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

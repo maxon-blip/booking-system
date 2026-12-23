@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Все бронирования{% endblock %}
+{% block content %}
+<a href="{% url 'bookings:stats' %}" class="small text-decoration-none">→ Статистика</a>
+<h1 class="h3 mb-3">Все бронирования</h1>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Поиск (пользователь / ресурс)</label>
+        <input type="text" name="q" value="{{ q }}" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Статус</label>
+        <select name="status" class="form-select">
+          <option value="">Любой</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Аудитория ID</label>
+        <input type="number" name="room" value="{{ room_id }}" class="form-control" min="1">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary">Применить</button>
+        <a href="{% url 'bookings:admin_booking_list' %}" class="btn btn-outline-secondary">Сбросить</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-striped shadow-sm align-middle">
+    <thead><tr><th>№</th><th>Ресурс</th><th>Создатель</th><th>Ответственный</th><th>Интервал</th><th>Статус</th><th>Изменить статус</th><th></th></tr></thead>
+    <tbody>
+      {% for b in bookings %}
+        <tr>
+          <td>{{ b.pk }}</td>
+          <td>{{ b.resource_label }}</td>
+          <td>{{ b.created_by.username }}</td>
+          <td>{{ b.responsible_user.username }}</td>
+          <td>{{ b.start_at|date:"d.m.Y H:i" }} — {{ b.end_at|date:"H:i" }}</td>
+          <td>
+            {% if b.status == 'ACTIVE' %}<span class="badge bg-success">Активно</span>
+            {% elif b.status == 'CANCELLED' %}<span class="badge bg-danger">Отменено</span>
+            {% else %}<span class="badge bg-secondary">Завершено</span>{% endif %}
+          </td>
+          <td>
+            <form method="post" action="{% url 'bookings:admin_change_status' b.pk %}" class="d-flex gap-1">
+              {% csrf_token %}
+              <select name="status" class="form-select form-select-sm" style="width: auto;">
+                {% for value, label in statuses %}
+                  <option value="{{ value }}" {% if b.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-outline-primary btn-sm">OK</button>
+            </form>
+          </td>
+          <td><a class="small" href="{% url 'bookings:booking_history' b.pk %}">История</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="text-center text-muted">Заявок нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<a href="{% url 'bookings:my_bookings' %}" class="small text-decoration-none">← К моим бронированиям</a>
+<h1 class="h3 mb-3">{{ title }}</h1>
+
+<div class="alert alert-info">
+  Выберите <strong>ровно один ресурс</strong>: аудиторию <em>ИЛИ</em> оборудование.
+  Окончание должно быть позже начала. Сервер автоматически проверит пересечения с другими заявками.
+</div>
+
+<div class="card shadow-sm" style="max-width: 760px;">
+  <div class="card-body">
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+      <a href="{% url 'bookings:my_bookings' %}" class="btn btn-outline-secondary">Отмена</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
